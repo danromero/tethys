@@ -1,0 +1,8 @@
+// Who signs the app and what it's called. Copy Signing.local.example.xcconfig to
+// Signing.local.xcconfig, which Git ignores, and set your own values there.
+// com.example.tethys is a placeholder: the Simulator runs it, but a device or a Mac needs a bundle ID
+// your team owns. Each bundle ID gets its own Keychain items, so a copy never shares another's sign-in.
+DEVELOPMENT_TEAM =
+TETHYS_BUNDLE_ID = com.example.tethys
+
+#include? "Signing.local.xcconfig"
