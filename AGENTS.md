@@ -40,7 +40,7 @@ Casts, profiles, names, links, text in pictures, server answers, issues, and pas
 
 ## Checks
 
-Run what you touched. Each should end with no failures. Put a simulator on iOS 27 or later in place of `SIMULATOR_NAME`.
+Run what you touched. Each should end with no failures.
 
 ```bash
 cd chrome && npm ci && npm test && npm run build
@@ -51,8 +51,9 @@ cd server && npm ci && npm test
 ```
 
 ```bash
-cd apple && xcodebuild test -project Tethys.xcodeproj -scheme iPhone -destination 'platform=iOS Simulator,name=SIMULATOR_NAME' -only-testing:iPhoneTests -derivedDataPath DerivedData.noindex/Tests
+cd apple && ../.claude/skills/xcode-garden/garden.py run --project Tethys --purpose "iPhone tests" -- xcodebuild test -project Tethys.xcodeproj -scheme iPhone -destination 'platform=iOS Simulator,id={udid}' -only-testing:iPhoneTests -derivedDataPath DerivedData.noindex/Tests
 ```
 
+- **The iPhone tests borrow a simulator** from the xcode-garden skill's shared pool, which waits when all are busy, fills in `{udid}`, and takes it back. With the skill, don't pick or create a simulator yourself. The skill isn't part of this repository: without it, run the command from `xcodebuild` on, with the ID of your own simulator on iOS 27 or later in place of `{udid}`.
 - **Chrome's `npm run e2e`** runs the extension in headless Chrome against a local copy of x.com. It needs Chrome installed.
 - **The Mac's unit tests** need a signed build, because the app keeps its key in the Keychain. `xcodebuild build-for-testing -project Tethys.xcodeproj -scheme Mac -destination 'platform=macOS,arch=arm64' CODE_SIGNING_ALLOWED=NO` at least proves they compile.

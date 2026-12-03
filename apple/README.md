@@ -46,10 +46,10 @@ Debug builds also take these launch arguments:
 
 ## Test it
 
-The quick pass, on any iOS 27 simulator:
+The quick pass, on a simulator with iOS 27 or later. This borrows one from the xcode-garden skill's shared pool, which waits when all are busy and fills in `{udid}`. The skill isn't part of this repository: without it, run the command from `xcodebuild` on, with the ID of your own simulator in place of `{udid}`.
 
 ```bash
-xcodebuild test -project Tethys.xcodeproj -scheme iPhone -destination 'platform=iOS Simulator,name=SIMULATOR_NAME' -only-testing:iPhoneTests -derivedDataPath DerivedData.noindex/Tests
+../.claude/skills/xcode-garden/garden.py run --project Tethys --purpose "iPhone tests" -- xcodebuild test -project Tethys.xcodeproj -scheme iPhone -destination 'platform=iOS Simulator,id={udid}' -only-testing:iPhoneTests -derivedDataPath DerivedData.noindex/Tests
 ```
 
 Leave out `-only-testing` to also run the UI tests. The Mac's unit tests need a signed build, because the app keeps its key in the Keychain:

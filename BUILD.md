@@ -53,31 +53,43 @@ All commands run from the `apple` folder. Builds go in `apple/DerivedData.noinde
 
 ### In the Simulator
 
-Pick a simulator on iOS 27 or later:
+Get the ID of a simulator on iOS 27 or later, and use it as `SIMULATOR_ID` below. With the xcode-garden skill (`.claude/skills/xcode-garden/`, not part of this repository), borrow one from its shared pool. This boots it and prints its ID:
+
+```bash
+../.claude/skills/xcode-garden/garden.py checkout --project Tethys --purpose "try the iPhone app"
+```
+
+Without the skill, pick one of your own:
 
 ```bash
 xcrun simctl list devices available
 ```
 
-Build, install, and open it, with the simulator's name in place of `SIMULATOR_NAME`:
+Build, install, and open it:
 
 ```bash
-xcodebuild build -project Tethys.xcodeproj -scheme iPhone -configuration Debug -destination 'platform=iOS Simulator,name=SIMULATOR_NAME' -derivedDataPath DerivedData.noindex/Sim
+xcodebuild build -project Tethys.xcodeproj -scheme iPhone -configuration Debug -destination 'platform=iOS Simulator,id=SIMULATOR_ID' -derivedDataPath DerivedData.noindex/Sim
 ```
 
 ```bash
-open -a Simulator && xcrun simctl boot "SIMULATOR_NAME"
+open -a Simulator && xcrun simctl boot SIMULATOR_ID
 ```
 
 ```bash
-xcrun simctl install "SIMULATOR_NAME" DerivedData.noindex/Sim/Build/Products/Debug-iphonesimulator/Tethys.app
+xcrun simctl install SIMULATOR_ID DerivedData.noindex/Sim/Build/Products/Debug-iphonesimulator/Tethys.app
 ```
 
 ```bash
-xcrun simctl launch "SIMULATOR_NAME" com.example.tethys.dev
+xcrun simctl launch SIMULATOR_ID com.example.tethys.dev
 ```
 
 Use the bundle ID from step 1, plus `.dev`, if one was set. `boot` says the device is already booted if it was; that's fine.
+
+Give a borrowed simulator back when the user is done with it, even after a failed step. This shuts it down, unless someone is waiting for it:
+
+```bash
+../.claude/skills/xcode-garden/garden.py release SIMULATOR_ID
+```
 
 ### On the user's iPhone
 
@@ -157,8 +169,10 @@ Settings has Sign Out, which removes the posting key from the device, and Connec
 
 Run what applies. Each should end with no failures.
 
+The iPhone tests borrow a simulator from the xcode-garden skill's pool, which fills in `{udid}`. Without the skill, run the command from `xcodebuild` on, with the ID of your own simulator in place of `{udid}`.
+
 ```bash
-cd apple && xcodebuild test -project Tethys.xcodeproj -scheme iPhone -destination 'platform=iOS Simulator,name=SIMULATOR_NAME' -only-testing:iPhoneTests -derivedDataPath DerivedData.noindex/Tests
+cd apple && ../.claude/skills/xcode-garden/garden.py run --project Tethys --purpose "iPhone tests" -- xcodebuild test -project Tethys.xcodeproj -scheme iPhone -destination 'platform=iOS Simulator,id={udid}' -only-testing:iPhoneTests -derivedDataPath DerivedData.noindex/Tests
 ```
 
 ```bash
